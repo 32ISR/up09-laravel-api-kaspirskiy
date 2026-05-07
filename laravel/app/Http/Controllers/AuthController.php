@@ -32,4 +32,38 @@ class AuthController extends Controller
         ], 201);
 
     }
+
+        public function login(Request $request)
+    {
+        $data = $request->validate([
+            "email" => "required|email",
+            "password" => "required|string",    
+        ]);
+
+        $user = User::where('email', $data['email'])->first();
+
+        if(!$user || !Hash::check($data['password'], $user->password)){
+            return response()->json([
+                "massage" => "Почта или пароль не верный"
+            ],401);
+        }
+
+            
+        $token = $user->createToken('auth token')->plainTextToken;
+
+        return response()->json([
+            "access_token" => $token,
+            "user" => $user,
+            "token_type" => "Bearer"
+        ], 201);
+
+
+
+
+    }
 }
+
+
+
+
+
